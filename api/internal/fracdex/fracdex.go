@@ -47,6 +47,19 @@ func Between(a, b string) (string, error) {
 		}
 	}
 
+	// Appending bisects toward the end, which grows the key by a digit every
+	// few calls and hit maxLen after 384 items in one list. Incrementing the
+	// first digit that is not the largest keeps the key short instead: the
+	// prefix before it is all 'z', so the result still sorts after a.
+	if b == "" && a != "" {
+		for i := 0; i < len(a); i++ {
+			if d := idx(a[i]); d < base-1 {
+				return a[:i] + string(digits[d+1]), nil
+			}
+		}
+		return a + string(digits[1]), nil
+	}
+
 	out := make([]byte, 0, 8)
 	// bFree records that the prefix built so far is already strictly less than
 	// b, after which b no longer constrains the remaining digits.

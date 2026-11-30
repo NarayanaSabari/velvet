@@ -1,6 +1,7 @@
 package fracdex_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -38,6 +39,19 @@ func TestRepeatedInsertionBetweenTheSamePairStaysOrdered(t *testing.T) {
 		require.Less(t, mid, hi)
 		prev = mid
 	}
+}
+
+// Appending used to fail after 384 items in one list. Start from a key at the
+// old 64-digit limit, as production rows already are, and keep going.
+func TestAppendingNeverRunsOutOfKeys(t *testing.T) {
+	prev := strings.Repeat("z", 63) + "k"
+	for i := 0; i < 5000; i++ {
+		next, err := fracdex.Between(prev, "")
+		require.NoError(t, err)
+		require.Greater(t, next, prev)
+		prev = next
+	}
+	require.Less(t, len(prev), 160)
 }
 
 func TestBetweenRejectsReversedArguments(t *testing.T) {
