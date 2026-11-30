@@ -151,7 +151,7 @@ export function MilestoneCompletionTrend({ rows }: { rows: MilestoneCompletionRo
   const projects = [...byProject.entries()]
     .map(([name, sprints]) => ({
       name,
-      sprints: [...sprints].sort(byProjectThenStart).slice(-TREND_SPRINTS),
+      sprints: sprints.toSorted(byProjectThenStart).slice(-TREND_SPRINTS),
     }))
     .sort((x, y) => x.name.localeCompare(y.name))
 
@@ -215,7 +215,7 @@ export function MilestoneCompletionTable({ rows }: { rows: MilestoneCompletionRo
   if (rows.length === 0) return <Nothing message="No sprints yet." />
   return (
     <Table label="Milestone completion per sprint" head={['Sprint', 'Project', 'Completed', 'Planned', 'Rate']}>
-      {[...rows].sort(byProjectThenStart).map((row) => (
+      {rows.toSorted(byProjectThenStart).map((row) => (
         <TableRow key={row.sprint_id}>
           <TableCell>{row.sprint_name}</TableCell>
           <TableCell>{row.project_name ?? ''}</TableCell>

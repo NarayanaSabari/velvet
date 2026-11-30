@@ -74,7 +74,7 @@ export function IssueTimeline({ entries, onReply, slug }: {
   onReply?: (commentId: string, body: string) => Promise<unknown>
   slug?: string
 }) {
-  const sorted = [...entries].sort((a, b) => a.at.localeCompare(b.at))
+  const sorted = entries.toSorted((a, b) => a.at.localeCompare(b.at))
 
   if (sorted.length === 0) {
     return <EmptyState compact title="No updates yet." />

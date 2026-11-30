@@ -23,7 +23,7 @@ const ROLE_ORDER: Record<Role, number> = { admin: 0, member: 1, viewer: 2 }
 
 /** Admins first, then by name, with the current person leading their group. */
 function sortMembers(members: WorkspaceMembership[], selfId: string | undefined) {
-  return [...members].sort((a, b) =>
+  return members.toSorted((a, b) =>
     ROLE_ORDER[a.role] - ROLE_ORDER[b.role] ||
     Number(b.user.id === selfId) - Number(a.user.id === selfId) ||
     userLabel(a.user).localeCompare(userLabel(b.user)))

@@ -130,7 +130,7 @@ export function SprintList({ slug }: { slug: string }) {
               name: group.project?.name ?? 'Project',
               testId: `sprint-project-${group.project?.key ?? projectId}`,
               // Oldest first, so time runs left to right along the row.
-              sprints: [...group.sprints].sort((a, b) => a.starts_on.localeCompare(b.starts_on)),
+              sprints: group.sprints.toSorted((a, b) => a.starts_on.localeCompare(b.starts_on)),
             }))}
             lead={(row) => {
               const project = allProjects.find((candidate) => candidate.id === row.id)
