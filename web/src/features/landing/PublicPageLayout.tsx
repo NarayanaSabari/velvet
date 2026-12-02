@@ -8,7 +8,7 @@ import { NavLink } from '../../app/nav'
 import { Wordmark } from '../../ui/Wordmark'
 import './landing.css'
 
-const SOURCE_URL = 'https://github.com/NarayanaSabari/velvet-otter-lab'
+export const SOURCE_URL ='https://github.com/NarayanaSabari/velvet-otter-lab'
 
 const PROOFS = [
   {
