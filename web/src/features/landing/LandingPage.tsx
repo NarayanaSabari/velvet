@@ -1,56 +1,181 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 
-import { Heading } from '../../ui/Heading'
-import { Text } from '@astryxdesign/core/Text'
+import { NavLink } from '../../app/nav'
+import { SOURCE_URL } from './PublicPageLayout'
+import './poster.css'
 
-import { PublicPageLayout } from './PublicPageLayout'
+const BENEFITS = [
+  { title: 'Agents can log first.', body: 'Log project progress, with or without a ticket.' },
+  { title: 'Projects last.', body: 'Sprints set time. Milestones set goals. Issues hold the work.' },
+  { title: 'GitHub proves the work.', body: 'PRs and commits are proof. You decide when work is done.' },
+  { title: 'The record stays yours.', body: 'Self-hosted data. Read-only GitHub access.' },
+] as const
 
-function WorkRow({ meta, children }: { meta: ReactNode; children: ReactNode }) {
+const MODEL = [
+  ['Project', 'The long-running body of work'],
+  ['Sprint', 'The current time window'],
+  ['Milestone', 'A goal within the sprint'],
+  ['Issue', 'The concrete work to do'],
+] as const
+
+const WORKS_WITH = ['GitHub', 'Claude Code', 'Codex', 'Cursor', 'Any agent with a shell'] as const
+
+// Every answer restates the product's own rules from the README; none is a promise
+// the product does not keep.
+const QUESTIONS = [
+  {
+    question: 'Do I have to estimate or track time?',
+    answer: 'No. There is no time tracking and there are no estimates or story points. Velvet is a record of work, not a planning tool.',
+    open: true,
+  },
+  {
+    question: 'Where does my data live?',
+    answer: 'On your own server. Velvet is self-hosted, so your team owns the data and the deployment.',
+    open: true,
+  },
+  {
+    question: 'What can Velvet do on GitHub?',
+    answer: 'It reads. GitHub access is read-only, and pull requests attach to issues as proof of work, not as a controller of it.',
+  },
+  {
+    question: 'How do agents log their work?',
+    answer: 'With the velvet CLI, a single binary served by your Velvet server. Any agent that can run a shell command can use it, with nothing to configure in the agent.',
+  },
+  {
+    question: 'What if there is no ticket yet?',
+    answer: "Log it anyway. An entry with no ticket goes to the repository's project, and can be promoted into a ticket later.",
+  },
+] as const
+
+function SignIn({ className }: { className: string }) {
+  return <NavLink to="/signin" className={className}>Sign in</NavLink>
+}
+
+function SourceLink({ children }: { children: ReactNode }) {
+  return <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="poster-mono-label">{children}</a>
+}
+
+function LogRow({ meta, children }: { meta: ReactNode; children: ReactNode }) {
   return (
-    <li className="landing-work-row">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs text-grey-500">
-        {meta}
-      </div>
-      <p className="min-w-0 text-xs text-ink lg:text-sm">{children}</p>
+    <li>
+      <span className="poster-log-meta">{meta}</span>
+      <span>{children}</span>
     </li>
   )
 }
 
-function WorkLedger() {
+function SampleLog() {
   return (
-    <section aria-labelledby="ledger-title" className="landing-ledger">
-      <div className="flex items-baseline justify-between gap-2 border-b border-grey-200 py-2">
-        <Heading level={4} accessibilityLevel={2} id="ledger-title">Monday, September 21</Heading>
-        <Text type="supporting" color="secondary">Sample work log</Text>
-      </div>
-
-      <div className="landing-client border-b border-grey-200">
-        <p className="text-xs font-medium text-grey-700">Client</p>
-        <ul>
-          <WorkRow meta={<><span>Note</span><span>portal</span><span>agent</span></>}>
-            Rebuilt the invoice export.
-          </WorkRow>
-        </ul>
-      </div>
-
-      <div className="landing-lab">
-        <p className="text-xs font-medium text-grey-700">Lab</p>
-        <ul className="divide-y divide-grey-200">
-          <WorkRow meta={<><span>Ticket</span><span>velvet</span><span className="font-mono text-ink">ENG-142</span></>}>
-            Cache the workspace lookup
-          </WorkRow>
-          <WorkRow meta={<><span>PR</span><span>velvet</span><span className="font-mono text-ink">#77</span></>}>
-            acme/widgets · open
-          </WorkRow>
-          <WorkRow meta={<><span>Note</span><span>velvet</span><span>agent</span></>}>
-            Removed repeat repository lookups.
-          </WorkRow>
-        </ul>
-      </div>
+    <section aria-labelledby="poster-log-day" className="poster-log">
+      <div className="poster-log-head poster-mono-label"><span>Sample work log</span><span>velvet recap</span></div>
+      <h2 id="poster-log-day" className="poster-log-day">Monday, September 21</h2>
+      <p className="poster-log-group">Client</p>
+      <ul>
+        <LogRow meta="Note portal agent">Rebuilt the invoice export.</LogRow>
+      </ul>
+      <p className="poster-log-group">Lab</p>
+      <ul>
+        <LogRow meta={<>Ticket velvet <b>ENG-142</b></>}>Cache the workspace lookup</LogRow>
+        <LogRow meta={<>PR velvet <b>#77</b></>}>acme/widgets · open</LogRow>
+        <LogRow meta="Note velvet agent">Removed repeat repository lookups.</LogRow>
+      </ul>
     </section>
   )
 }
 
 export function LandingPage() {
-  return <PublicPageLayout><WorkLedger /></PublicPageLayout>
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Know what you worked on · Velvet'
+    return () => { document.title = previousTitle }
+  }, [])
+
+  return (
+    <div className="poster">
+      <a href="#main-content" className="poster-skip">Skip to content</a>
+
+      <header className="poster-bar">
+        <span className="poster-mono-label">The work record</span>
+        <NavLink to="/" className="poster-brand">Velvet</NavLink>
+        <nav aria-label="Public navigation">
+          <SourceLink>[ View source ]</SourceLink>
+          <SignIn className="poster-signin poster-mono-label" />
+        </nav>
+      </header>
+
+      <main id="main-content">
+        <section className="poster-hero">
+          {/* The spaces keep the heading's accessible name a sentence. */}
+          <h1 className="poster-title">
+            <span>Know what</span>{' '}
+            <span>you worked</span>{' '}
+            <span>on last</span>{' '}
+            <span>week.</span>
+          </h1>
+          <div className="poster-intro">
+            <p>Your notes, tickets, and agent progress. GitHub proof. One work record across organisations.</p>
+            <SignIn className="poster-cta" />
+          </div>
+          <SampleLog />
+        </section>
+
+        <section className="poster-band" aria-labelledby="poster-promise">
+          <p>One project. A lasting record.</p>
+          <h2 id="poster-promise"><span>No estimates.</span> <span>No time tracking.</span></h2>
+        </section>
+
+        <section className="poster-works" aria-labelledby="poster-works-title">
+          <p id="poster-works-title" className="poster-mono-label">Works with</p>
+          <ul>{WORKS_WITH.map((name) => <li key={name}>{name}</li>)}</ul>
+        </section>
+
+        <section className="poster-panels" aria-label="How Velvet works">
+          {BENEFITS.map((benefit, index) => (
+            <article key={benefit.title} className="poster-panel">
+              <span className="poster-panel-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.body}</p>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="poster-index" aria-labelledby="poster-model">
+          <h2 id="poster-model" className="poster-mono-label">One project. A lasting record. — The model</h2>
+          <dl>
+            {MODEL.map(([term, definition], index) => (
+              <div key={term}>
+                <span className="poster-index-n" aria-hidden="true">({index + 1})</span>
+                <dt>{term}</dt>
+                <dd>{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="poster-faq" aria-labelledby="poster-faq-title">
+          <h2 id="poster-faq-title">Before you <span>sign in.</span></h2>
+          <div>
+            {QUESTIONS.map((item) => (
+              <details key={item.question} open={'open' in item ? item.open : undefined}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="poster-finale" aria-label="Get started">
+          <code><span aria-hidden="true">$</span> velvet recap --days 7</code>
+          <SignIn className="poster-cta" />
+        </section>
+      </main>
+
+      <footer className="poster-foot poster-mono-label">
+        <span>Velvet</span>
+        <SourceLink>[ View source ]</SourceLink>
+      </footer>
+    </div>
+  )
 }
