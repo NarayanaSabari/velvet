@@ -209,7 +209,7 @@ describe('Onboarding', () => {
 
     expect(await screen.findByTestId('cli-init')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to your dashboard' })).toHaveAttribute('href', '/w/priya-raman')
-    expect(screen.getByText('You can connect more repositories later from Profile, under Agent config.')).toBeInTheDocument()
+    expect(screen.getByText('Skip for now. You can connect more repositories later from Profile, under Agent config.')).toBeInTheDocument()
   })
 })
 

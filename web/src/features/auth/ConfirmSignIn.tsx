@@ -28,6 +28,7 @@ export function ConfirmSignIn({ navigate = navigateTo }: { navigate?: (to: strin
 
   return (
     <PublicAuthPage
+      layout="handshake"
       title="Confirm sign-in"
       lead="You opened a sign-in link. Choose Sign in to finish on this device."
     >

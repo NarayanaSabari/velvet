@@ -57,13 +57,15 @@ export interface TextFieldProps extends FieldBase {
   size?: 'md' | 'lg'
   readOnly?: boolean
   onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void
+  /** Fixed text shown inside the field before what is typed, such as the start of an address. Not part of the value. */
+  prefix?: string
 }
 
 export function TextField({
   label, hideLabel = false, description, disabled = false, className,
   value, onChange, type = 'text', placeholder, required = false, autoFocus = false,
   autoComplete, minLength, maxLength, pattern, inputMode, literal = false, mono = false, size = 'md',
-  readOnly = false, onKeyDown, name, ...attributes
+  readOnly = false, onKeyDown, name, prefix, ...attributes
 }: TextFieldProps) {
   return (
     <Shell className={`${mono ? '[&_input]:font-mono' : ''} ${className ?? ''}`.trim()}>
@@ -74,6 +76,7 @@ export function TextField({
         {...(maxLength !== undefined ? { maxLength } : null)}
         {...(pattern !== undefined ? { pattern } : null)}
         {...(literal ? { spellCheck: false, autoCapitalize: 'none' } : null)}
+        {...(prefix ? { startIcon: <span className="ui-field-prefix">{prefix}</span> } : null)}
         inputMode={inputMode}
         size={size}
         label={label}

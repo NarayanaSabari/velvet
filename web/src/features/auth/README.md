@@ -5,6 +5,9 @@ Public sign-in, magic-link confirmation, invitation acceptance, CLI approval, re
 
 ## Interface
 - Pages: `SignIn`, `ConfirmSignIn`, `CheckEmail`, `Expired`, `Invite`, `ApproveCLI`, `PublicAuthPage`, `PublicSessionPending`, `PublicSessionError`, `PublicRecovery`, `SignOutButton`.
+- `PublicAuthPage({ title, lead, layout, art, account, kicker, expanded })` lays each public page out in the poster look (`authPoster.css`). `layout` is one of `card`, `split` (sign in), `inbox` (check email), `handshake` (confirm), `stamp` (expired), `ticket` (invite), `terminal` (GitHub recovery), `cli` (CLI and desktop approval), `banner` (new organisation, the `expanded` default), `rail` (onboarding) or `notfound` (404).
+- `EmailLinkForm` (`SignIn.tsx`) sends a sign-in link; sign-in and the expired page share it.
+- `rememberEmail` / `rememberedEmail` (`rememberedEmail.ts`) keep the last address a link was sent to in this browser's local storage, so the expired page can fill it in. It holds the address only.
 - `useSession(slug?)`, `Session`, `sessionQueryOptions(client)`, `landingWorkspace(session)` (`useSession.ts`).
 - `navigateTo`, `cliReturnTo`, `safeSignInNext`, `clearPrivateQueries`, `refreshPrivateQueries`, `fragmentToken`, `clearFragment` (`sessionNavigation.ts`).
 

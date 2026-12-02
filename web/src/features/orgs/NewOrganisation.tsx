@@ -18,6 +18,7 @@ import { PublicAuthPage } from '../auth/PublicAuthPage'
 import { SignOutButton } from '../auth/SignOutButton'
 import { clearPrivateQueries, navigateTo } from '../auth/sessionNavigation'
 import { TextField } from '../../ui/fields'
+import { OrganisationPreview } from './OrganisationPreview'
 
 const reservedSlugs = new Set('admin api auth check-email expired invite invites me new orgs settings signin signout w webhooks'.split(' '))
 
@@ -48,7 +49,7 @@ export function NewOrganisation({ navigate = navigateTo, publicLayout = false }:
     onError: (error) => { if (error instanceof ApiError && error.status === 410) navigate('/expired') },
   })
   const layout = (children: ReactNode) => publicLayout
-    ? <PublicAuthPage title="New organisation" expanded><div className="space-y-8">{children}</div></PublicAuthPage>
+    ? <PublicAuthPage title="New organisation" expanded layout="rail"><div className="space-y-8">{children}</div></PublicAuthPage>
     : <main className="mx-auto my-12 max-w-lg space-y-8 px-4">{children}</main>
   const publicControl = publicLayout ? 'min-h-12' : undefined
   // The public sign-up page uses the larger control size.
@@ -99,6 +100,8 @@ export function NewOrganisation({ navigate = navigateTo, publicLayout = false }:
       <PublicAuthPage
         title="New organisation"
         expanded
+        // The same rail as Set up Velvet: both are the job of creating an organisation.
+        layout="rail"
         lead="Create a separate organisation, or join one you have been invited to."
         account={(
           <AccountBar
@@ -107,20 +110,25 @@ export function NewOrganisation({ navigate = navigateTo, publicLayout = false }:
           />
         )}
       >
-        <div className="max-w-[30rem] space-y-10">
+        <div className="space-y-10">
           {/* An invitation waiting is most likely why someone is here, so it
               leads. With none, creating leads and the empty note goes last. */}
-          {pending.length > 0 ? invitations : null}
-          <section aria-labelledby="create-heading">
+          {pending.length > 0 ? <div className="auth-org-invites">{invitations}</div> : null}
+          <div className="auth-org-grid">
+          <section aria-labelledby="create-heading" className="auth-org-form">
             <PanelHeading id="create-heading" className="mb-4">Create an organisation</PanelHeading>
             <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (valid && !create.isPending) create.mutate() }}>
-              <TextField label="Organisation name" size="lg" required value={name} onChange={(value) => {
+              <TextField label="Organisation name" size="lg" placeholder="Acme Research" required value={name} onChange={(value) => {
                 setName(value)
                 if (!slugEdited) setSlug(value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/g, ''))
               }} />
               <TextField
                 label="Slug"
-                description={`Its address: /w/${slug || 'your-slug'}. 3 to 40 lowercase letters, digits or hyphens.`}
+                // The fixed start of the address sits in the field, so the hint only gives the rules.
+                description="3 to 40 lowercase letters, digits or hyphens."
+                prefix="/w/"
+                // The examples in all three fields describe one organisation, Acme Research.
+                placeholder="acme-research"
                 size="lg"
                 mono
                 required
@@ -131,9 +139,10 @@ export function NewOrganisation({ navigate = navigateTo, publicLayout = false }:
               />
               {reservedSlugs.has(slug) ? <ErrorNote>This slug is reserved.</ErrorNote> : null}
               <TextField
-                className="max-w-[12rem]"
+                className="[&_.astryx-text-input]:max-w-[12rem]"
                 label="Issue prefix"
-                description={`2 to 6 capital letters. Tickets are numbered ${prefix || 'LAB'}-1, ${prefix || 'LAB'}-2…`}
+                description={`2 to 6 capital letters, as in ${prefix || 'ACME'}-1.`}
+                placeholder="ACME"
                 size="lg"
                 mono
                 required
@@ -148,7 +157,10 @@ export function NewOrganisation({ navigate = navigateTo, publicLayout = false }:
               {create.error ? <ErrorNote>{create.error.message}</ErrorNote> : null}
             </form>
           </section>
-          {pending.length === 0 ? invitations : null}
+          <OrganisationPreview name={name} slug={slug} prefix={prefix} decorative />
+          {/* With none waiting, the invitations note sits quietly under the form, in its column. */}
+          {pending.length === 0 ? <div className="auth-org-quiet">{invitations}</div> : null}
+          </div>
         </div>
       </PublicAuthPage>
     )

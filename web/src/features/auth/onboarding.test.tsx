@@ -285,7 +285,8 @@ it('with no invitation, creating leads and the address is previewed as it is typ
   const none = await screen.findByText('No pending invitations.')
   expect(name.compareDocumentPosition(none) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await userEvent.type(name, 'My Lab')
-  expect(screen.getByText(/Its address: \/w\/my-lab\./)).toBeInTheDocument()
+  // The field shows /w/ before the slug, and the preview shows the whole address.
+  expect(screen.getByText('/w/my-lab')).toBeInTheDocument()
 })
 
 it('retries public invitations without losing the organisation draft and announces acceptance', async () => {

@@ -173,7 +173,7 @@ export function CopyField({ label, value, multiline = false, testId }: { label: 
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <Text type="supporting" color="secondary" id={labelId}>{label}</Text>
+        <Text type="supporting" color="secondary" id={labelId} className="copy-block-label">{label}</Text>
         <Button className="shrink-0" aria-label={`Copy ${label}`} onClick={() => void copy()}>
           {copied ? 'Copied' : 'Copy'}
         </Button>

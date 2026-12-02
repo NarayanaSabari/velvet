@@ -5,9 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { Card } from '@astryxdesign/core/Card'
 import { Heading } from '../../ui/Heading'
-import { Link } from '@astryxdesign/core/Link'
+import { Button as LinkButton } from '@astryxdesign/core/Button'
 import { List, ListItem } from '@astryxdesign/core/List'
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Step, Stepper } from '@astryxdesign/core/Stepper'
 import { Text } from '@astryxdesign/core/Text'
 
@@ -22,6 +21,8 @@ import { useSession } from '../auth/useSession'
 import { LinkedRepositories } from './AgentSetup'
 import { onboardingQuery, type OnboardingPayload } from './onboardingQuery'
 import { RepoSetup } from './RepoSetup'
+import { NavLink } from '../../app/nav'
+import { OrganisationPreview } from '../orgs/OrganisationPreview'
 import { TextField } from '../../ui/fields'
 
 const STEPS = ['Organisation', 'Connect agent'] as const
@@ -41,12 +42,14 @@ export function Onboarding({ navigate = navigateTo }: { navigate?: (to: string) 
   const [created, setCreated] = useState<Membership | null>(null)
   const workspace = created ?? session.memberships[0] ?? null
 
-  const layout = (children: ReactNode) => (
+  const layout = (children: ReactNode, steps?: ReactNode) => (
     <PublicAuthPage
       title="Set up Velvet"
       expanded
+      layout="rail"
       lead="Two steps to let your coding agent keep your work log."
       account={session.isSignedIn ? <AccountBar user={session.user} /> : undefined}
+      art={steps}
     >
       <div className="space-y-6">{children}</div>
     </PublicAuthPage>
@@ -65,16 +68,18 @@ export function Onboarding({ navigate = navigateTo }: { navigate?: (to: string) 
   const { suggestion, base_url: baseUrl } = onboarding.data
   const step = !workspace ? 0 : 1
 
-  return layout(<>
-
-    <div data-testid="onboarding-steps">
-      <Stepper activeStep={step} label="Setup progress">
+  // Progress sits in the rail beside the work, so the step being done leads the page.
+  const steps = (
+    <div data-testid="onboarding-steps" className="auth-rail-steps">
+      <Stepper activeStep={step} label="Setup progress" orientation="vertical">
         {STEPS.map((label, index) => (
           <Step key={label} step={index} label={label} indicator="number" />
         ))}
       </Stepper>
     </div>
+  )
 
+  return layout(<>
     {step === 0 ? (
       <OrganisationStep
         suggestion={suggestion}
@@ -90,12 +95,20 @@ export function Onboarding({ navigate = navigateTo }: { navigate?: (to: string) 
     {step === 1 && workspace ? <ConnectStep baseUrl={baseUrl} workspace={workspace} /> : null}
 
     {workspace ? (
-      <div className="border-t border-grey-200 pt-4 text-sm">
-        <Link href={`/w/${workspace.workspace_slug}`} hasUnderline>Go to your dashboard</Link>
-        <Text as="p" type="supporting" color="secondary" display="block" className="mt-2">You can connect more repositories later from Profile, under Agent config.</Text>
+      // Skipping ahead is a real choice, so it gets a button rather than a footnote link.
+      <div className="onboarding-skip">
+        <LinkButton href={`/w/${workspace.workspace_slug}`} size="lg" label="Go to your dashboard" />
+        <div className="onboarding-skip-note">
+          <Text as="p" type="supporting" color="secondary" display="block">Skip for now. You can connect more repositories later from Profile, under Agent config.</Text>
+          {step === 1 ? (
+            <Text as="p" type="supporting" color="secondary" display="block">
+              Manage projects on the <NavLink to={`/w/${workspace.workspace_slug}/projects`} className="underline">Projects</NavLink> page.
+            </Text>
+          ) : null}
+        </div>
       </div>
     ) : null}
-  </>)
+  </>, steps)
 }
 
 function OrganisationStep({
@@ -171,31 +184,19 @@ function OrganisationStep({
         </Card>
       ) : null}
 
+      {/* The same form-and-preview pair as the New organisation page. */}
       <form
-        className="space-y-4"
+        className="auth-org-grid"
         onSubmit={(event) => {
           event.preventDefault()
           if (!create.isPending) create.mutate()
         }}
       >
+        <div className="auth-org-form space-y-5">
         {!editing ? (
-          <div data-testid="onboarding-org-preview">
-          <Card padding={5}>
-            <Text as="p" type="large" weight="semibold" display="block" className="[overflow-wrap:anywhere]">{suggestion.name}</Text>
-            <div className="mt-3">
-              <MetadataList label={{ position: 'start', width: '6rem' }}>
-                <MetadataListItem label="Address">
-                  <Text type="code" className="[overflow-wrap:anywhere]">/w/{suggestion.slug}</Text>
-                </MetadataListItem>
-                <MetadataListItem label="Ticket keys">
-                  <Text type="code">{suggestion.issue_prefix}-1, {suggestion.issue_prefix}-2…</Text>
-                </MetadataListItem>
-              </MetadataList>
-            </div>
-            <div className="mt-3 -ml-2">
-              <Button variant="ghost" onClick={() => setEditing(true)}>Change these</Button>
-            </div>
-          </Card>
+          <div>
+            <p className="poster-mono-label">Suggested from your name</p>
+            <Text as="p" color="secondary" display="block" className="mt-2">Keep these, or change any of them first. The preview shows what you will get.</Text>
           </div>
         ) : (
           <div className="space-y-4">
@@ -203,6 +204,8 @@ function OrganisationStep({
             <TextField
               label="Address"
               description="3 to 40 lowercase letters, digits or hyphens."
+              // The same fixed start as on New organisation, so it reads as the full address.
+              prefix="/w/"
               size="lg"
               mono
               required
@@ -213,8 +216,10 @@ function OrganisationStep({
               onChange={(value) => setSlug(value.toLowerCase())}
             />
             <TextField
+              // Sized for 2 to 6 letters, as on New organisation; the hint keeps the full width.
+              className="[&_.astryx-text-input]:max-w-[12rem]"
               label="Ticket prefix"
-              description={`2 to 6 letters, used in ticket keys such as ${prefix || 'ABC'}-1.`}
+              description={`2 to 6 letters, used in ticket keys such as ${prefix || 'ACME'}-1.`}
               size="lg"
               mono
               required
@@ -227,10 +232,23 @@ function OrganisationStep({
           </div>
         )}
 
-        <Button className="min-h-12 px-4" variant="primary" type="submit" disabled={create.isPending}>
-          {create.isPending ? 'Creating…' : 'Create organisation'}
-        </Button>
+        {/* The choice in one row: create as shown, or change the values first. */}
+        <div className="flex flex-wrap gap-2">
+          <Button className="min-h-12 px-4" variant="primary" type="submit" disabled={create.isPending}>
+            {create.isPending ? 'Creating…' : 'Create organisation'}
+          </Button>
+          {!editing ? <Button onClick={() => setEditing(true)}>Change these</Button> : null}
+        </div>
         {create.error ? <ErrorNote>{create.error.message}</ErrorNote> : null}
+        </div>
+        <div data-testid={editing ? undefined : 'onboarding-org-preview'}>
+          <OrganisationPreview
+            name={editing ? name : suggestion.name}
+            slug={editing ? slug : suggestion.slug}
+            prefix={editing ? prefix : suggestion.issue_prefix}
+            decorative={editing}
+          />
+        </div>
       </form>
     </section>
   )
@@ -244,16 +262,16 @@ function ConnectStep({ baseUrl, workspace }: { baseUrl: string; workspace: Membe
       <div>
         <Heading level={3} accessibilityLevel={2} id={headingId}>Connect your coding agent</Heading>
         <p className="mt-1 text-grey-500 [overflow-wrap:anywhere]">
-          <span className="font-medium text-ink">{workspace.workspace_name}</span> is ready. Link a repository and your
-          agent logs work from it with the <code>velvet</code> command. Each repository is linked to one project, and
-          its key stays on your machine, is never shown here, and can reach only that project.
+          {/* One line: the steps below carry the detail. */}
+          <span className="font-medium text-ink">{workspace.workspace_name}</span> is ready. Link a repository so your agent can log its work. Its key never leaves your machine.
         </p>
       </div>
       {/* The connection status comes first, so progress shows without
           scrolling past the steps to find it. */}
       <LinkedRepositories slug={workspace.workspace_slug} workspaceName={workspace.workspace_name} />
       {/* This step's own heading already says what it is, so the setup does not repeat it. */}
-      <RepoSetup workspace={workspace} baseUrl={baseUrl} hasHeading={false} />
+      {/* The Projects pointer lives in the closing row here, beside the way out. */}
+      <RepoSetup workspace={workspace} baseUrl={baseUrl} hasHeading={false} showProjectsLink={false} />
     </section>
   )
 }

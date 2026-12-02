@@ -31,11 +31,13 @@ const STEPS = [
  * The repository key can reach only that project. An organisation without
  * a project is offered an inline form first.
  */
-export function RepoSetup({ workspace, baseUrl, hasHeading = true }: {
+export function RepoSetup({ workspace, baseUrl, hasHeading = true, showProjectsLink = true }: {
   workspace: Membership
   baseUrl: string
   /** Set false where the page around it has already introduced this, as onboarding does. */
   hasHeading?: boolean
+  /** Set false where the page shows its own way to the Projects page, as onboarding does. */
+  showProjectsLink?: boolean
 }) {
   const headingId = useId()
   const canWrite = workspace.role === 'admin' || workspace.role === 'member'
@@ -99,7 +101,7 @@ export function RepoSetup({ workspace, baseUrl, hasHeading = true }: {
                 trigger={(
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 py-2 text-left">
                     <Text weight="semibold">{index + 1}. {step.title}</Text>
-                    <Text type="supporting" color="secondary">{step.when}</Text>
+                    <Text type="supporting" color="secondary" className="repo-step-when">{step.when}</Text>
                   </span>
                 )}
               >
@@ -130,9 +132,11 @@ export function RepoSetup({ workspace, baseUrl, hasHeading = true }: {
         </div>
       )}
 
-      <p className="text-xs text-grey-500">
-        Manage projects on the <NavLink to={`/w/${workspace.workspace_slug}/projects`} className="underline">Projects</NavLink> page.
-      </p>
+      {showProjectsLink ? (
+        <p className="text-xs text-grey-500">
+          Manage projects on the <NavLink to={`/w/${workspace.workspace_slug}/projects`} className="underline">Projects</NavLink> page.
+        </p>
+      ) : null}
     </section>
   )
 }
