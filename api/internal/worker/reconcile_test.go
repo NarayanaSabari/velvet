@@ -30,7 +30,7 @@ func stubWithPR(t *testing.T, number int) *httptest.Server {
 			json.NewEncoder(w).Encode([]map[string]any{{
 				"number": number, "title": "Fix auth", "state": "open", "draft": false,
 				"body": "", "html_url": "https://github.com/acme/widgets/pull/77",
-				"created_at": "2026-09-01T10:00:00Z", "updated_at": "2026-09-01T10:00:00Z",
+				"created_at": "2026-09-01T10:00:00Z", "updated_at": time.Now().UTC().Format(time.RFC3339),
 				"user": map[string]any{"login": "sabari"},
 				"head": map[string]any{"ref": "sabari/eng-1-fix-auth"},
 			}})
