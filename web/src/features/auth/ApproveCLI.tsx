@@ -4,19 +4,19 @@ import { Card } from '@astryxdesign/core/Card'
 import { Link } from '@astryxdesign/core/Link'
 import { Text } from '@astryxdesign/core/Text'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { api, ApiError } from '../../lib/api'
 import type { Project } from '../../lib/types'
 import { Button } from '../../ui/Button'
 import { NewProject } from '../onboarding/RepoSetup'
-import { PublicAuthPage } from './PublicAuthPage'
+import { PublicAuthPage, Terminal } from './PublicAuthPage'
 import { SignIn } from './SignIn'
 import { PanelHeading } from '../../ui/PageHeader'
 import { AccountBar } from './AccountBar'
 import { useSession } from './useSession'
-import { SelectField, TextField } from '../../ui/fields'
+import { SelectField } from '../../ui/fields'
 
 interface PendingSignIn {
   id: string
@@ -82,6 +82,77 @@ const DECISION_COPY = {
   },
 } as const
 
+// The server's user code: eight characters from an alphabet without the easily
+// confused I, L, O, 0 and 1 (api/internal/store/cli_session.go). The dash is
+// optional there, so it is only added here for reading.
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const CODE_LENGTH = 8
+
+function formatCode(raw: string) {
+  const chars = [...raw.toUpperCase()].filter((c) => CODE_ALPHABET.includes(c)).slice(0, CODE_LENGTH).join('')
+  return chars.length > 4 ? `${chars.slice(0, 4)}-${chars.slice(4)}` : chars
+}
+
+/**
+ * The code as eight boxes, the way the terminal prints it. One real input sits
+ * over the boxes, so typing, pasting a whole code, autofill and screen readers
+ * all work as on a single field; the boxes only draw what it holds.
+ */
+function CodeBoxes({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const id = useId()
+  const [focused, setFocused] = useState(false)
+  const chars = value.replace('-', '')
+  const active = Math.min(chars.length, CODE_LENGTH - 1)
+  return (
+    <div className="auth-code">
+      <label htmlFor={id} className="astryx-field-label">Code shown on your device</label>
+      <div className="auth-code-boxes">
+        <div className="auth-code-cells" aria-hidden="true">
+          {Array.from({ length: CODE_LENGTH }, (_, index) => (
+            <span key={index} className="auth-code-cell-wrap">
+              {index === 4 ? <em>–</em> : null}
+              <span className="auth-code-cell" data-active={focused && index === active ? '' : undefined} data-filled={chars[index] ? '' : undefined}>
+                {chars[index] ?? ''}
+              </span>
+            </span>
+          ))}
+        </div>
+        <input
+          id={id}
+          className="auth-code-input"
+          value={value}
+          onChange={(event) => onChange(formatCode(event.target.value))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          autoComplete="one-time-code"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={CODE_LENGTH + 1}
+          placeholder="ABCD-EFGH"
+          required
+        />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The device asking for access, drawn beside the request so the code it shows
+ * and the code typed here can be compared side by side.
+ */
+function DeviceArt({ desktop, code }: { desktop: boolean; code: string }) {
+  return (
+    <>
+      <p className="poster-mono-label" style={{ marginBottom: 14, opacity: 0.6 }}>{desktop ? 'In Velvet for macOS' : 'In your terminal'}</p>
+      <Terminal label={desktop ? 'Velvet' : 'velvet'}>
+        <p className="is-quiet">{desktop ? 'Velvet for macOS shows a code:' : 'Your terminal shows a code:'}</p>
+        <p style={{ margin: '14px 0' }}><span className="auth-code-hl">{code || 'ABCD-EFGH'}</span></p>
+        <p className="is-quiet">It waits until you approve or deny it here. <span className="is-prompt">▍</span></p>
+      </Terminal>
+    </>
+  )
+}
+
 export function ApproveCLI() {
   const session = useSession()
   const [typed, setTyped] = useState(codeFromURL)
@@ -133,10 +204,11 @@ export function ApproveCLI() {
     mutationFn: () => api.post(`/cli/sessions/${encodeURIComponent(code)}/deny`, {}),
   })
 
-  if (session.isLoading) return <PublicAuthPage title="Connect the Velvet CLI"><LoadingState className="">Loading…</LoadingState></PublicAuthPage>
+  const device = <DeviceArt desktop={desktop} code={code} />
+  if (session.isLoading) return <PublicAuthPage title="Connect the Velvet CLI" layout="cli" art={device}><LoadingState className="">Loading…</LoadingState></PublicAuthPage>
   if (session.error) {
     return (
-      <PublicAuthPage title="Connect the Velvet CLI">
+      <PublicAuthPage title="Connect the Velvet CLI" layout="cli" art={device}>
         <div className="space-y-4">
           <ErrorNote title="Could not load your session">{session.error.message}</ErrorNote>
           <Button onClick={() => window.location.reload()}>Reload</Button>
@@ -150,6 +222,8 @@ export function ApproveCLI() {
     <PublicAuthPage
       title={title ?? (desktop ? 'Connect Velvet for macOS' : 'Connect the Velvet CLI')}
       expanded
+      layout="cli"
+      art={device}
       lead={lead}
       account={<AccountBar user={session.user} />}
     >
@@ -214,19 +288,7 @@ export function ApproveCLI() {
             {pending.error.message} Check it matches your terminal and try again.
           </ErrorNote>
         ) : null}
-        <TextField
-          // A nine-character code does not need the whole column.
-          className="max-w-[18rem] [&_input]:uppercase [&_input]:tracking-widest"
-          label="Code shown on your device"
-          size="lg"
-          mono
-          literal
-          value={typed}
-          onChange={setTyped}
-          placeholder="ABCD-EFGH"
-          autoComplete="off"
-          required
-        />
+        <CodeBoxes value={typed} onChange={setTyped} />
         <Button className="min-h-12" variant="primary" type="submit">Continue</Button>
       </form>,
       desktop ? 'Enter the code Velvet for macOS is showing to review its request.' : 'Enter the code your terminal is showing to review its request. Nothing is approved yet.',

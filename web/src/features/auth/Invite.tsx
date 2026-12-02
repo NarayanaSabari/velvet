@@ -44,8 +44,18 @@ export function Invite({ navigate = navigateTo }: { navigate?: (to: string) => v
   const wrongAccount = Boolean(preview?.signed_in && !preview.email_matches)
   return (
     <PublicAuthPage
+      layout="ticket"
+      kicker={preview ? `Admit one · ${preview.invite.role}` : undefined}
       title={preview ? `Join ${preview.invite.workspace_name}` : 'Organisation invitation'}
       lead={preview ? `You have been invited as ${ROLE_WORDS[preview.invite.role] ?? preview.invite.role}.` : undefined}
+      art={preview ? (
+        // The ticket's printed details: what the invitation admits you to.
+        <dl className="auth-ticket-meta">
+          <div><dt>Role</dt><dd>{preview.invite.role}</dd></div>
+          <div><dt>Organisation</dt><dd>{preview.invite.workspace_name}</dd></div>
+          <div><dt>On</dt><dd>Velvet</dd></div>
+        </dl>
+      ) : undefined}
     >
       <div className="space-y-4 [overflow-wrap:anywhere]">
         {previewQuery.isFetching ? <LoadingState className="">Loading invitation…</LoadingState> : null}

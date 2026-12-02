@@ -36,14 +36,17 @@ export function PublicSessionError() {
 export function PublicRecovery() {
   return (
     <PublicAuthPage
+      layout="terminal"
       title="GitHub was not connected"
       lead="Something interrupted the connection, most often a session that expired along the way."
+      art={(
+        <ol className="space-y-3" aria-label="What to do">
+          <li><span className="is-prompt">1 →</span> Sign in again if you were signed out.</li>
+          <li><span className="is-prompt">2 →</span> Start a new connection from your profile or organisation settings. <span className="is-quiet">The old link will not work.</span></li>
+        </ol>
+      )}
     >
-      <ol className="space-y-2 border-y border-grey-200 py-4">
-        <li><Text color="secondary">1. Sign in again if you were signed out.</Text></li>
-        <li><Text color="secondary">2. Start a new connection from your profile or organisation settings. The old link will not work.</Text></li>
-      </ol>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         <LinkButton variant="primary" size="lg" href="/" label="Return to Velvet" />
         <LinkButton size="lg" href="/signin" label="Sign in" />
       </div>
