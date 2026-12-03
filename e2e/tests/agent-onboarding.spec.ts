@@ -55,7 +55,7 @@ test('a new person links a repository through onboarding', async ({ page, baseUR
   await expect(page.getByRole('heading', { level: 1, name: 'Set up Velvet' })).toBeVisible()
   const preview = page.getByTestId('onboarding-org-preview')
   await expect(preview.getByText(`Nila ${suffix[0]!.toUpperCase()}${suffix.slice(1)}`, { exact: true })).toBeVisible()
-  const address = (await preview.locator('dd').first().textContent())!.trim()
+  const address = (await preview.locator('.auth-preview-url').textContent())!.trim()
   const slug = address.replace('/w/', '')
   expect(slug).toBe(`nila-${suffix}`)
   await page.getByRole('button', { name: 'Create organisation' }).click()

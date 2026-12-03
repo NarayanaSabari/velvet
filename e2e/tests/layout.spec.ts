@@ -118,9 +118,8 @@ test('public authentication keeps the sign-in task primary at both viewports', a
     await page.goto('/signin')
     await expect(page.getByRole('heading', { level: 1, name: 'Sign in to Velvet' })).toBeVisible()
     await expect(page.getByLabel('Email')).toBeVisible()
-    await expect(page.locator('.landing-layout-auth')).toBeVisible()
-    // Sign-in shares the landing headline, and the form is reachable without scrolling.
-    await expect(page.locator('.landing-intro')).toBeVisible()
+    await expect(page.locator('.auth-l-split')).toBeVisible()
+    // The form is reachable without scrolling.
     await expect(page.getByLabel('Email')).toBeInViewport()
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     await page.screenshot({
