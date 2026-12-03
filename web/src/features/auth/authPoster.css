@@ -215,7 +215,7 @@
 @media (max-width: 860px) {
   .auth-title { font-size: 3rem !important; }
   .auth-l-card, .auth-l-split, .auth-l-inbox, .auth-l-stamp, .auth-l-terminal, .auth-l-cli, .auth-l-rail, .auth-l-notfound {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 28px;
     padding: 16px 16px 32px;
@@ -390,7 +390,7 @@
   .auth-rail .auth-title { margin-top: 12px; font-size: 2.5rem !important; }
   .auth-rail .auth-lede { display: none; }
   .auth-rail-steps { margin-top: 12px; padding-top: 0; border-top: 0; }
-  .auth-rail-steps .astryx-stepper { flex-direction: row; gap: 16px; }
+  .auth-rail-steps .astryx-stepper { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
   .auth-rail-steps .astryx-step-label { font-size: 1.125rem; }
   .auth-rail-account { padding-top: 8px; }
   .auth-rail .landing-account { padding-top: 8px; }
