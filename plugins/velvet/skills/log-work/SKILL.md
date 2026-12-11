@@ -52,7 +52,11 @@ Too vague:
 
 Once a pull request or commit exists, attach it: `velvet attach ENG-42 https://github.com/acme/web/pull/7`.
 It accepts a pull request URL, `owner/repo#42`, or a commit sha.
+If GitHub has not synced that reference yet, the CLI logs it on the ticket as a note instead and still succeeds. Do not retry or work around it.
 Attaching evidence never changes a ticket's status.
+
+To record finished work in one call, use `velvet ship ENG-42 --pr URL --log "..."`. `--pr` repeats.
+Add `--status done` only when the user asked for that status.
 
 ## Never change status as a side effect
 
