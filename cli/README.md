@@ -120,7 +120,9 @@ velvet whoami [--server URL] [--account ID] Show project or machine login identi
 velvet logout [--server URL] [--account ID] Revoke machine login and its project keys
 
 velvet log [KEY] [--kind K] BODY        Log work on a ticket, or on the project without KEY
-velvet attach KEY REFERENCE             Attach a PR URL, owner/repo#N, or commit sha
+velvet attach KEY REFERENCE             Attach a PR URL, owner/repo#N, or commit sha (logged if not synced yet)
+velvet ship KEY [--pr REF]... [--log BODY] [--status S]
+                                        Attach, log and optionally set status in one call
 velvet recap [--days N]                 Summarise recent work in this project
 velvet reports activity [--from DATE] [--to DATE]
 velvet reports (milestones | closed)
@@ -129,8 +131,11 @@ velvet mentions [list [--unread]]       Read this project's mentions
 velvet mentions read COMMENT_ID...     Mark selected project mentions read
 velvet mentions read --all --yes       Mark all project mentions read
 
-velvet issues [--status S] [--mine]     List this project's tickets
-velvet issue KEY                        Show a ticket and its recent work log
+velvet issues [--status S] [--mine] [--assignee WHO] [--search TEXT]
+              [--priority N] [--milestone UUID] [--sprint UUID] [--json]
+                                        List this project's tickets, every page
+velvet issue KEY [--json]               Show a ticket and its recent work log (alias: show, ticket)
+velvet import OWNER/REPO#N [--close]    File a GitHub issue as a ticket using gh
 velvet new TITLE [--desc D] [--milestone ID] [--priority N]
 velvet edit KEY [--title TEXT] [--desc TEXT] [--priority N]
                 [--assignee UUID|none] [--milestone UUID|none]

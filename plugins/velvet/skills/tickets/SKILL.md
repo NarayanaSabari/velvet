@@ -10,8 +10,10 @@ Every command works inside the repository's project, from `velvet.yaml`.
 
 ## Find and read
 
-- `velvet issues`: this project's tickets. Add `--status in_progress` or `--mine`.
-- `velvet issue ENG-42`: the ticket's status, priority, description, and recent work log.
+- `velvet issues`: this project's tickets. Filter with `--status in_progress`, `--mine`, `--assignee WHO` (`none` for unassigned), `--search TEXT`, `--priority N`, `--milestone ID`, or `--sprint ID`. It follows every page.
+- `velvet issue ENG-42`: the ticket's status, priority, description, and recent work log. `show` and `ticket` are aliases.
+- Add `--json` to `issues` or `issue` when you need to parse the result rather than grep it.
+- `velvet import owner/repo#12`: file a GitHub issue as a ticket, using your `gh` login. Add `--close` only when the user wants the GitHub issue closed; it comments with the new key.
 - `velvet key-from-branch`: the ticket named by the current branch.
 
 Read the ticket before working on it, so the change matches what was asked.

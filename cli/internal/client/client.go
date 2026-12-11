@@ -134,15 +134,42 @@ func (c *Client) Upload(path, file, caption string, out any, fields map[string]s
 	return c.send(req, out)
 }
 
+// RetryDelay is the pause before the first GET retry. It doubles each time.
+// Tests set it to zero.
+var RetryDelay = time.Second
+
+// getAttempts bounds GET retries. Writes are never retried, so a slow server
+// cannot turn one comment or ticket into two.
+const getAttempts = 3
+
 func (c *Client) send(req *http.Request, out any) error {
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.UserAgent)
 	if c.Token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.Token)
 	}
-	resp, err := c.HTTP.Do(req)
+	attempts := 1
+	if req.Method == http.MethodGet {
+		attempts = getAttempts
+	}
+	var resp *http.Response
+	var err error
+	delay := RetryDelay
+	for try := 1; ; try++ {
+		resp, err = c.HTTP.Do(req)
+		retryable := err != nil || resp.StatusCode == http.StatusBadGateway ||
+			resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusGatewayTimeout
+		if !retryable || try >= attempts {
+			break
+		}
+		if resp != nil {
+			resp.Body.Close()
+		}
+		time.Sleep(delay)
+		delay *= 2
+	}
 	if err != nil {
-		return fmt.Errorf("could not reach %s: %w", c.Base, err)
+		return fmt.Errorf("could not reach %s after %d attempt(s): %w", c.Base, attempts, err)
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
