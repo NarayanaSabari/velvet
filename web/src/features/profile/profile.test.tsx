@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Profile } from './Profile'
 import type { ApiToken as Token } from './apiTokens'
 import type { ProfilePageId } from './profilePages'
+import type { McpConnection } from './McpSetup'
+import { chooseOption, optionLabels } from '../../test-utils'
 
 function response(body: unknown, status = 200) {
   return Promise.resolve({
@@ -29,11 +31,12 @@ const setupState = {
   base_url: 'https://velvet.example.com',
 }
 
-type FakeProject = { id: string; key: string; name: string; status: 'active' }
+type FakeProject = { id: string; key: string; name: string; status: 'active' | 'archived' }
 
-function tokenFetch(initialTokens: Token[], options: { role?: string; createFails?: boolean; projects?: FakeProject[] } = {}) {
+function tokenFetch(initialTokens: Token[], options: { role?: string; createFails?: boolean; projects?: FakeProject[]; mcpConnections?: McpConnection[] } = {}) {
   let tokens = initialTokens.map((token) => ({ ...token }))
   let projects = [...(options.projects ?? [])]
+  let mcpConnections = [...(options.mcpConnections ?? [])]
   const me = options.role
     ? { ...session, memberships: session.memberships.map((member) => ({ ...member, role: options.role })) }
     : session
@@ -67,6 +70,14 @@ function tokenFetch(initialTokens: Token[], options: { role?: string; createFail
     if (url.startsWith('/api/v1/me/tokens/') && init?.method === 'DELETE') {
       const id = url.split('/').pop()
       tokens = tokens.filter((token) => token.id !== id && token.parent_id !== id)
+      return response(null, 204)
+    }
+    if (url === '/api/v1/w/lab/mcp/connections' && (!init?.method || init.method === 'GET')) {
+      return response({ connections: mcpConnections })
+    }
+    if (url.startsWith('/api/v1/w/lab/mcp/connections/') && init?.method === 'DELETE') {
+      const id = url.split('/').pop()
+      mcpConnections = mcpConnections.filter((connection) => connection.id !== id)
       return response(null, 204)
     }
     throw new Error(`unexpected request: ${init?.method ?? 'GET'} ${url}`)
@@ -304,5 +315,81 @@ describe('Profile agent config', () => {
     expect(await within(section).findByText(/You are a viewer in Lab, so you cannot connect a repository that writes/)).toBeInTheDocument()
     expect(within(section).queryByTestId('cli-init')).not.toBeInTheDocument()
     expect(within(section).queryByRole('button', { name: 'Create project' })).not.toBeInTheDocument()
+  })
+
+  it('offers secret-free MCP setup for the chosen active project', async () => {
+    const fetch = tokenFetch([], {
+      projects: [...projects, { id: 'p3', key: 'old', name: 'Old work', status: 'archived' }],
+    })
+    vi.stubGlobal('fetch', fetch)
+    const user = userEvent.setup()
+
+    renderProfile()
+
+    const section = await screen.findByTestId('mcp-setup')
+    expect(within(section).getByRole('heading', { name: 'Connect an AI agent' })).toBeInTheDocument()
+    expect(within(section).getByText(/commands hold no secret/)).toBeInTheDocument()
+
+    const picker = await within(section).findByRole('combobox', { name: 'Project' })
+    expect(optionLabels(picker)).toEqual(['Velvet app (velvet)', 'Billing (billing)'])
+    expect(within(section).getByTestId('mcp-claude-code')).toHaveTextContent(
+      'claude mcp add --transport http velvet-velvet https://velvet.example.com/mcp/lab/velvet',
+    )
+    expect(within(section).getAllByText('/mcp').length).toBeGreaterThan(0)
+
+    await user.click(within(section).getByRole('tab', { name: 'Claude web or desktop' }))
+    expect(within(section).getByTestId('mcp-claude-app')).toHaveTextContent('https://velvet.example.com/mcp/lab/velvet')
+    expect(within(section).getByText(/Customize > Connectors/)).toBeInTheDocument()
+
+    await user.click(within(section).getByRole('tab', { name: 'Codex' }))
+    expect(within(section).getByTestId('mcp-codex-add')).toHaveTextContent(
+      'codex mcp add velvet-velvet --url https://velvet.example.com/mcp/lab/velvet',
+    )
+    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-velvet')
+
+    await chooseOption(user, picker, 'billing')
+    expect(within(section).getByTestId('mcp-codex-add')).toHaveTextContent(
+      'codex mcp add velvet-billing --url https://velvet.example.com/mcp/lab/billing',
+    )
+    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-billing')
+    await user.click(within(section).getByRole('tab', { name: 'Claude Code' }))
+    expect(within(section).getByTestId('mcp-claude-code')).toHaveTextContent(
+      'claude mcp add --transport http velvet-billing https://velvet.example.com/mcp/lab/billing',
+    )
+  })
+
+  it('lists the workspace MCP connections and revokes only after confirmation', async () => {
+    const connection: McpConnection = {
+      id: 'mcp-1',
+      project_key: 'velvet',
+      project_name: 'Velvet app',
+      client_name: 'Claude Code',
+      created_at: '2026-09-15T10:00:00Z',
+    }
+    const fetch = tokenFetch([], { projects, mcpConnections: [connection] })
+    vi.stubGlobal('fetch', fetch)
+    const user = userEvent.setup()
+
+    renderProfile()
+
+    const section = await screen.findByTestId('mcp-setup')
+    const revokeButton = await within(section).findByRole('button', { name: 'Revoke Claude Code' })
+    const row = revokeButton.closest('li') ?? revokeButton.parentElement
+    expect(row).toHaveTextContent('Claude Code')
+    expect(row).toHaveTextContent('Velvet app (velvet)')
+    await user.click(revokeButton)
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Revoke Claude Code?' })
+    expect(dialog).toHaveTextContent('disconnects Claude Code from Velvet app')
+    expect(fetch).not.toHaveBeenCalledWith('/api/v1/w/lab/mcp/connections/mcp-1', expect.objectContaining({ method: 'DELETE' }))
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog', { name: 'Revoke Claude Code?' })).not.toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Revoke Claude Code' })).toBeInTheDocument()
+
+    await user.click(within(section).getByRole('button', { name: 'Revoke Claude Code' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm revoke' }))
+    await waitFor(() => expect(within(section).getByText(/No MCP connections yet/)).toBeInTheDocument())
+    expect(fetch).toHaveBeenCalledWith('/api/v1/w/lab/mcp/connections/mcp-1', expect.objectContaining({ method: 'DELETE' }))
   })
 })

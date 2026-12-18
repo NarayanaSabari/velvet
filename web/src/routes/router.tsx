@@ -23,6 +23,7 @@ import { LandingPage } from '../features/landing/LandingPage'
 import { RootLayout, RootNotFound } from './root'
 import { PublicRecovery, PublicSessionPending, PublicSessionError } from '../features/auth/PublicRecovery'
 import { ApproveCLI } from '../features/auth/ApproveCLI'
+import { ApproveMCP } from '../features/auth/ApproveMCP'
 import { ADMIN_PAGE_IDS, type AdminPageId } from '../features/admin/adminPages'
 import { LoadingState } from '../ui/QueryState'
 
@@ -259,6 +260,11 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: '/cli/approve',
     component: ApproveCLI,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/mcp/approve',
+    component: () => <ApproveMCP />,
   }),
   createRoute({
     getParentRoute: () => rootRoute,

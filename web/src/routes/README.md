@@ -10,7 +10,7 @@ TanStack Router tree mapping public and workspace paths to feature components.
 
 ## Invariants
 - Workspace routes live under `/w/$slug/...` (feed, sprints, milestones, issues, projects, reports, unlinked, admin, mentions, settings/profile).
-- Public routes include `/signin`, `/signin/confirm`, `/check-email`, `/expired`, `/invite`, `/auth/recovery`, `/cli/approve`, `/orgs/new`, `/onboarding`, `/not-invited`. `/me/worklog` is the personal recap.
+- Public routes include `/signin`, `/signin/confirm`, `/check-email`, `/expired`, `/invite`, `/auth/recovery`, `/cli/approve`, `/mcp/approve`, `/orgs/new`, `/onboarding`, `/not-invited`. `/me/worklog` is the personal recap.
 
 ## Side Effects
 - `/` `beforeLoad` fetches the session (`sessionQueryOptions`, `staleTime: 0`) through the router context `queryClient`.

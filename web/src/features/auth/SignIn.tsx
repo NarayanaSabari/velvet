@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { Button } from '../../ui/Button'
 import { PublicAuthPage } from './PublicAuthPage'
-import { navigateTo, cliReturnTo } from './sessionNavigation'
+import { navigateTo, consentReturnTo } from './sessionNavigation'
 import { TextField } from '../../ui/fields'
 import { rememberEmail } from './rememberedEmail'
 
@@ -25,8 +25,9 @@ export function EmailLinkForm({ initialEmail = '', submitLabel = 'Send sign-in l
   note?: string
 }) {
   const [email, setEmail] = useState(initialEmail)
+  const returnToPath = consentReturnTo(returnTo)
   const request = useMutation({
-    mutationFn: () => api.post('/auth/email', { email: email.trim(), ...(cliReturnTo(returnTo) ? { return_to: cliReturnTo(returnTo) } : {}) }),
+    mutationFn: () => api.post('/auth/email', { email: email.trim(), ...(returnToPath ? { return_to: returnToPath } : {}) }),
     onSuccess: () => {
       rememberEmail(email.trim())
       navigate('/check-email')

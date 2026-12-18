@@ -139,6 +139,26 @@ describe('sign-in pages', () => {
   })
 })
 
+it('routes a signed-out MCP consent request to sign-in with the canonical return route', async () => {
+  vi.stubGlobal('scrollTo', vi.fn())
+  const requestId = '123e4567-e89b-12d3-a456-426614174000'
+  window.history.replaceState(null, '', `/mcp/approve?request=${requestId}`)
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: false,
+    status: 401,
+    json: async () => ({ error: { code: 'unauthenticated', message: 'sign-in required' } }),
+  } as Response)
+  vi.stubGlobal('fetch', fetchMock)
+
+  const router = show(`/mcp/approve?request=${requestId}`)
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Sign in to Velvet' })).toBeInTheDocument()
+  expect(screen.getByText(/Sign in to review this connection request/)).toBeInTheDocument()
+  expect(screen.queryByRole('navigation', { name: 'Workspace navigation' })).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe('/mcp/approve')
+  expect(router.state.location.search).toEqual({ request: requestId })
+})
+
 describe('Administration pages', () => {
   const admin = { ...first, role: 'admin' }
   function adminApi() {

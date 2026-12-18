@@ -5,6 +5,7 @@ import type { Membership } from '../../lib/types'
 import { LinkedRepositories } from '../onboarding/AgentSetup'
 import { onboardingQuery } from '../onboarding/onboardingQuery'
 import { RepoSetup } from '../onboarding/RepoSetup'
+import { McpSetup } from './McpSetup'
 
 /** Retained for existing bookmarks to this section. */
 const AGENT_CONFIG_ANCHOR = 'agent-config'
@@ -39,6 +40,7 @@ export function AgentConfig({ workspace }: { workspace: Membership }) {
       <div className="max-w-3xl space-y-5 pt-2">
         <LinkedRepositories slug={workspace.workspace_slug} workspaceName={workspace.workspace_name} />
         <RepoSetup workspace={workspace} baseUrl={baseUrl} />
+        <McpSetup workspace={workspace} baseUrl={baseUrl} />
         <p className="text-xs text-grey-500">
           To disconnect one repository, revoke its project key under API tokens. Running velvet logout signs out this whole machine and revokes all project keys derived from its setup key.
         </p>
