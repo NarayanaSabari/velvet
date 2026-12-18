@@ -36,9 +36,9 @@ export function mcpConnectionsQuery(slug: string) {
   }
 }
 
-function McpClientTabs({ projectKey, url }: { projectKey: string; url: string }) {
+function McpClientTabs({ workspaceSlug, projectKey, url }: { workspaceSlug: string; projectKey: string; url: string }) {
   const tabsId = useId()
-  const serverName = `velvet-${projectKey}`
+  const serverName = `velvet-${workspaceSlug}-${projectKey}`
   const [selected, setSelected] = useState<'claude-code' | 'claude-app' | 'codex'>('claude-code')
 
   return (
@@ -58,11 +58,11 @@ function McpClientTabs({ projectKey, url }: { projectKey: string; url: string })
         {selected === 'claude-code' ? (
           <>
             <Text as="p" color="secondary" display="block">
-              Run this in a terminal, then start Claude Code and run <code className="font-mono">/mcp</code> to sign in.
+              Run this in the same folder where you start Claude Code.
             </Text>
             <CopyField
               label="Claude Code setup command"
-              value={`claude mcp add --transport http ${serverName} ${url}`}
+              value={`claude mcp add --transport http --client-id https://claude.ai/oauth/claude-code-client-metadata ${serverName} ${url}`}
               testId="mcp-claude-code"
             />
             <Text as="p" type="supporting" color="secondary" display="block" className="[overflow-wrap:anywhere]">
@@ -158,7 +158,7 @@ export function McpSetup({ workspace, baseUrl }: { workspace: Membership; baseUr
               onChange={setChosenKey}
               options={active.map((project) => ({ value: project.key, label: `${project.name} (${project.key})` }))}
             />
-            <McpClientTabs projectKey={projectKey} url={mcpResourceUrl(baseUrl, slug, projectKey)} />
+            <McpClientTabs workspaceSlug={slug} projectKey={projectKey} url={mcpResourceUrl(baseUrl, slug, projectKey)} />
           </div>
         )}
       </div>

@@ -333,7 +333,7 @@ describe('Profile agent config', () => {
     const picker = await within(section).findByRole('combobox', { name: 'Project' })
     expect(optionLabels(picker)).toEqual(['Velvet app (velvet)', 'Billing (billing)'])
     expect(within(section).getByTestId('mcp-claude-code')).toHaveTextContent(
-      'claude mcp add --transport http velvet-velvet https://velvet.example.com/mcp/lab/velvet',
+      'claude mcp add --transport http --client-id https://claude.ai/oauth/claude-code-client-metadata velvet-lab-velvet https://velvet.example.com/mcp/lab/velvet',
     )
     expect(within(section).getAllByText('/mcp').length).toBeGreaterThan(0)
 
@@ -343,18 +343,18 @@ describe('Profile agent config', () => {
 
     await user.click(within(section).getByRole('tab', { name: 'Codex' }))
     expect(within(section).getByTestId('mcp-codex-add')).toHaveTextContent(
-      'codex mcp add velvet-velvet --url https://velvet.example.com/mcp/lab/velvet',
+      'codex mcp add velvet-lab-velvet --url https://velvet.example.com/mcp/lab/velvet',
     )
-    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-velvet')
+    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-lab-velvet')
 
     await chooseOption(user, picker, 'billing')
     expect(within(section).getByTestId('mcp-codex-add')).toHaveTextContent(
-      'codex mcp add velvet-billing --url https://velvet.example.com/mcp/lab/billing',
+      'codex mcp add velvet-lab-billing --url https://velvet.example.com/mcp/lab/billing',
     )
-    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-billing')
+    expect(within(section).getByTestId('mcp-codex-login')).toHaveTextContent('codex mcp login velvet-lab-billing')
     await user.click(within(section).getByRole('tab', { name: 'Claude Code' }))
     expect(within(section).getByTestId('mcp-claude-code')).toHaveTextContent(
-      'claude mcp add --transport http velvet-billing https://velvet.example.com/mcp/lab/billing',
+      'claude mcp add --transport http --client-id https://claude.ai/oauth/claude-code-client-metadata velvet-lab-billing https://velvet.example.com/mcp/lab/billing',
     )
   })
 
