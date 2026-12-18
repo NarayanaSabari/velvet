@@ -74,6 +74,9 @@ func (s *Server) Handler() http.Handler {
 	s.registerWorklogRoutes(mux)
 	s.registerOnboardingRoutes(mux)
 	s.registerCLIAuthRoutes(mux)
+	if s.cfg.MCPEnabled {
+		s.registerMCPRoutes(mux)
+	}
 
 	return RequestID(Logging(Recover(s.browserMutations(mux))))
 }

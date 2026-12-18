@@ -33,6 +33,13 @@ Production-shaped Compose stack, Caddy edge, environment examples, backup toolin
 - `backup.sh` writes `worklog-<UTC stamp>.dump` files, optionally uploads them to `BACKUP_S3_URL`, and prunes old local dumps only after the dump and any configured upload succeed.
 - `verify-*.sh` leave the e2e stack running.
 
+## Hosted MCP pilot
+
+- Keep `MCP_ENABLED` off by default. Apply database migration `0022` before enabling the API. Set `MCP_ENABLED=true` only on the intended instance and keep `BASE_URL` set to its actual HTTPS origin. HTTP is allowed for loopback development only.
+- Caddy forwards `/mcp/{workspace}/{project}`, OAuth endpoints, and discovery to the API. `/mcp/approve` stays a web route. Alternate reverse proxies must preserve these routes and avoid logging OAuth query strings or request bodies.
+- Pilot with synthetic tickets. In Profile → Agent config choose a test project, connect the client, and request a recap. Verify a different project is inaccessible before and after reconnecting. Disconnect in Velvet and verify both access and refresh stop. Disable `MCP_ENABLED` to take the integration offline without changing the existing CLI.
+- The pilot supports the published identities of Claude, Claude Code, and Codex. If a client changes its OAuth identifier or callback format, verify the publication before updating the allowlist. Do not enable general dynamic registration to work around a mismatch.
+
 ## Verification
 
 ```bash

@@ -8,6 +8,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/NarayanaSabari/velvet-otter-lab/api/internal/store"
 )
 
 func (s *Server) browserMutations(next http.Handler) http.Handler {
@@ -20,7 +22,7 @@ func (s *Server) browserMutations(next http.Handler) http.Handler {
 		// An explicit bearer credential is not sent automatically by a browser,
 		// so it is not vulnerable to cookie CSRF. This middleware is browser-only,
 		// so bearer requests skip both its Origin and browser content-type checks.
-		if bearerRequest(r) || cliDeviceRequest(r) {
+		if bearerRequest(r) || cliDeviceRequest(r) || (s.cfg.MCPEnabled && mcpNonBrowserRequest(r)) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -48,6 +50,17 @@ func bearerRequest(r *http.Request) bool {
 func cliDeviceRequest(r *http.Request) bool {
 	return r.Method == http.MethodPost &&
 		(r.URL.Path == "/api/v1/cli/sessions" || r.URL.Path == "/api/v1/cli/sessions/token")
+}
+
+// These machine endpoints never accept browser session cookies. Approval and
+// revocation use the authenticated JSON API and keep the browser checks.
+func mcpNonBrowserRequest(r *http.Request) bool {
+	if r.Method == http.MethodPost && r.URL.Path == "/oauth/token" {
+		return true
+	}
+	path, ok := strings.CutPrefix(r.URL.Path, "/mcp/")
+	slug, key, pair := strings.Cut(path, "/")
+	return ok && pair && mcpSlugShape.MatchString(slug) && store.ValidProjectKey(key)
 }
 
 // canonicalOrigin follows URL origin semantics for the two HTTP schemes this

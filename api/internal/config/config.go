@@ -26,6 +26,7 @@ type Config struct {
 	// being verified without a real organisation.
 	GitHubAPIURL string
 	BaseURL      string
+	MCPEnabled   bool
 	// Mail is required in production so sign-in cannot silently fall back to
 	// logging links; locally the log mailer is the point.
 	ResendAPIKey string
@@ -58,6 +59,7 @@ func Load() (*Config, error) {
 		GitHubAppPrivateKey:    os.Getenv("GITHUB_APP_PRIVATE_KEY"),
 		GitHubAPIURL:           os.Getenv("GITHUB_API_URL"),
 		BaseURL:                envOr("BASE_URL", "http://localhost:8080"),
+		MCPEnabled:             os.Getenv("MCP_ENABLED") == "true",
 	}
 	c.ResendAPIKey = os.Getenv("RESEND_API_KEY")
 	c.MailFrom = os.Getenv("MAIL_FROM")
@@ -95,6 +97,9 @@ func (c *Config) ValidateServe() error {
 	base, err := url.Parse(c.BaseURL)
 	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") || base.User != nil || base.RawQuery != "" || base.Fragment != "" || (base.Path != "" && base.Path != "/") {
 		return fmt.Errorf("BASE_URL must be an http or https origin")
+	}
+	if c.MCPEnabled && base.Scheme != "https" && base.Hostname() != "localhost" && base.Hostname() != "127.0.0.1" && base.Hostname() != "::1" {
+		return fmt.Errorf("MCP_ENABLED requires HTTPS outside local development")
 	}
 	if base.Scheme == "https" && (strings.TrimSpace(c.ResendAPIKey) == "" || strings.TrimSpace(c.MailFrom) == "") {
 		return fmt.Errorf("RESEND_API_KEY and MAIL_FROM are required when BASE_URL is https")

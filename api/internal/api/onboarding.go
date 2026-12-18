@@ -33,14 +33,18 @@ func (s *Server) handleOnboarding(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	WriteJSON(w, http.StatusOK, map[string]any{
+	result := map[string]any{
 		"state":      state,
 		"suggestion": suggestion,
 		// The install and link commands are built from the public origin rather
 		// than the request, so they match what a terminal outside this network
 		// will reach.
 		"base_url": strings.TrimRight(s.cfg.BaseURL, "/"),
-	})
+	}
+	if s.cfg.MCPEnabled {
+		result["mcp_enabled"] = true
+	}
+	WriteJSON(w, http.StatusOK, result)
 }
 
 // handleOnboardingOrganisation creates the person's organisation from the

@@ -98,6 +98,8 @@ Anyone who skips that step finds the same setup in Profile under Agent config at
 Profile has separate General, GitHub, Agent config, and API tokens pages, with the same section navigation as Administration.
 Old Profile links still open General, and `#agent-config` bookmarks open Agent config.
 
+If the instance enables hosted MCP, Agent config also offers Claude Code, Claude web and desktop, and Codex setup for an active project. The browser approval grants read-only access to that project, without sharing any CLI key. Disconnecting in Agent config revokes the connection. The three tools search tickets, read one ticket with its recent work log, and recap project activity. Use the existing CLI for writes.
+
 Agent config also generates a "Velvet work log" section for `AGENTS.md`, `CLAUDE.md`, or a Cursor rule, which tells agents to use the CLI and how to choose where each entry goes: the ticket in the branch first, then the project.
 It names no project or key, so it is the same for every repository and safe to commit.
 

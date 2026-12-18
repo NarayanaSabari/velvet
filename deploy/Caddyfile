@@ -7,6 +7,15 @@
 		}
 	}
 
+	@mcp path_regexp mcp ^/(mcp/[^/]+/[^/]+|oauth/(authorize|token)|[.]well-known/oauth-(authorization-server|protected-resource/.*))$
+	handle @mcp {
+		# Keep OAuth query parameters out of Caddy's access logs.
+		log_skip
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
 	handle /webhooks/* {
 		reverse_proxy api:8080 {
 			header_up X-Forwarded-For {remote_host}

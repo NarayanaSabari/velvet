@@ -46,9 +46,11 @@ func NormalizeIP(ip string) (string, error) {
 
 var cliLoginReturn = regexp.MustCompile(`^/cli/approve\?code=[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$`)
 
-// ValidLoginReturnTo allows only the CLI approval route, never an arbitrary redirect.
+var mcpLoginReturn = regexp.MustCompile(`^/mcp/approve\?request=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
+// ValidLoginReturnTo allows only known agent approval routes, never an arbitrary redirect.
 func ValidLoginReturnTo(path string) bool {
-	return path == "" || cliLoginReturn.MatchString(path)
+	return path == "" || cliLoginReturn.MatchString(path) || mcpLoginReturn.MatchString(path)
 }
 
 // IssueLoginToken records a short-lived, single-use login token. The raw

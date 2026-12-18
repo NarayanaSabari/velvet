@@ -70,6 +70,27 @@ func TestLoadGitHubAppUserCredentialsAndEndpoints(t *testing.T) {
 	require.Equal(t, "http://localhost:18499/install", cfg.GitHubInstallationURL)
 }
 
+func TestHostedMCPRequiresExplicitOptInAndSecureOrigin(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://test")
+	t.Setenv("BASE_URL", "http://velvet.example.com")
+	t.Setenv("MCP_ENABLED", "")
+	cfg, err := Load()
+	require.NoError(t, err)
+	require.False(t, cfg.MCPEnabled)
+
+	t.Setenv("MCP_ENABLED", "true")
+	cfg, err = Load()
+	require.NoError(t, err)
+	require.True(t, cfg.MCPEnabled)
+	require.ErrorContains(t, cfg.ValidateServe(), "MCP_ENABLED requires HTTPS")
+
+	cfg.BaseURL = "http://127.0.0.1:8080"
+	require.NoError(t, cfg.ValidateServe())
+	cfg.BaseURL = "https://velvet.example.com"
+	cfg.ResendAPIKey, cfg.MailFrom = "re_test", "Velvet <noreply@mail.example.com>"
+	require.NoError(t, cfg.ValidateServe())
+}
+
 func TestServeRejectsUnsafeInstallationURL(t *testing.T) {
 	for _, value := range []string{"javascript:alert(1)", "//github.com/install", "https://user:secret@github.com/install", "https://github.com/install#fragment"} {
 		cfg := Config{BaseURL: "http://localhost:8080", GitHubInstallationURL: value}

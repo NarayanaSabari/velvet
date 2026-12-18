@@ -377,7 +377,3 @@ func truncateExcerpt(s string, max int) string {
 	}
 	return string(runes[:max]) + "..."
 }
-
-// mcpProjectKeyValid keeps the machine MCP path check on the same project key
-// rules used by the MCP authorization middleware.
-func mcpProjectKeyValid(key string) bool { return store.ValidProjectKey(key) }

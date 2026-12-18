@@ -51,6 +51,12 @@ func (s *Store) CleanupExpiredAuthentication(ctx context.Context) error {
 			`DELETE FROM github_authorization_state WHERE token_hash IN (
 			 SELECT token_hash FROM github_authorization_state WHERE expires_at<=now()
 			 ORDER BY expires_at,token_hash LIMIT 1000 FOR UPDATE SKIP LOCKED)`,
+			`DELETE FROM mcp_authorization WHERE id IN (
+			 SELECT id FROM mcp_authorization WHERE expires_at<=now()
+			 ORDER BY expires_at,id LIMIT 1000 FOR UPDATE SKIP LOCKED)`,
+			`DELETE FROM mcp_connection WHERE id IN (
+			 SELECT id FROM mcp_connection WHERE expires_at<=now()
+			 ORDER BY expires_at,id LIMIT 1000 FOR UPDATE SKIP LOCKED)`,
 			// Processed webhook payloads and dead jobs are kept 30 days for
 			// debugging, then dropped so they cannot grow without bound.
 			// shortcut: 1000 rows per daily run, raise if deliveries exceed that.

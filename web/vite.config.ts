@@ -12,6 +12,9 @@ export default defineConfig({
     // identically in both and no CORS handling is ever needed.
     proxy: {
       '/api': { target: 'http://localhost:8080', changeOrigin: true },
+      '^/mcp/[^/]+/[^/?]+(?:[?]|$)': { target: 'http://localhost:8080', changeOrigin: true },
+      '/.well-known/oauth-': { target: 'http://localhost:8080', changeOrigin: true },
+      '/oauth': { target: 'http://localhost:8080', changeOrigin: true },
       '/webhooks': { target: 'http://localhost:8080', changeOrigin: true },
     },
   },
